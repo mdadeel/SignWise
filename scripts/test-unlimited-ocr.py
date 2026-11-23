@@ -1,22 +1,10 @@
 #!/usr/bin/env python3
-# ============================================================
-# Unlimited-OCR (Baidu) Bangla feasibility tester — for SignWise.
-#
-# Tests baidu/Unlimited-OCR-2 via Baidu's FREE public Gradio Space
-# (no GPU needed on our side). Renders a controlled Bangla
-# contract image from a corpus sample, OCRs it (clean + degraded),
-# and scores character error rate + critical fraud fields.
-#
-# Usage:
-#   pip install gradio_client pillow
-#   python scripts/test-unlimited-ocr.py [path/to/image.png]
-#
-# Baseline results (2026-11-23, corpus/ocr/):
-#   clean render     CER 0.63%   (2 char errors / 316 chars)
-#   degraded photo   CER 1.27%   (1 char error / 316 chars)
-#   latency 14-20s/page; all 6 fraud-critical fields exact.
-# Owner: Prattoy. Do NOT point this at real people's documents.
-# ============================================================
+# Bangla OCR feasibility test using Baidu's free Unlimited-OCR-2 Gradio Space.
+# Renders a controlled corpus sample, OCRs clean and degraded versions, and scores
+# character error rate plus fraud-critical fields. No GPU or API key is needed.
+# Run: pip install gradio_client pillow && python scripts/test-unlimited-ocr.py [image.png]
+# Baseline (2026-11-23, corpus/ocr/): CER 0.63% clean, 1.27% degraded, 14-20s/page;
+# all six fraud-critical fields exact. Owner: Prattoy. Never use real documents.
 
 import json
 import re
@@ -27,7 +15,7 @@ from gradio_client import Client, handle_file
 
 SPACE = "baidu/Unlimited-OCR-2"
 
-# layout markup the model emits: <BLOCK>title<LEVEL1>[x1,y1,x2,y2]<FORK>content
+# Markup the model emits: <BLOCK>title<LEVEL1>[x1,y1,x2,y2]<FORK>content
 MARKUP = [
     (r"(?:<BLOCK>)?(?:title|text)(?:<LEVEL\d+>)?\[[^\]]*\]<FORK>", " "),
     (r"^(?:title|text)\[[^\]]*\]", " "),
