@@ -27,7 +27,10 @@ export default function EvidencePage() {
     return (
       <main className="mx-auto max-w-2xl p-8 text-center">
         <p className="text-stone-600">আগে একটি ডকুমেন্ট বিশ্লেষণ করুন, তারপর প্রমাণ ফাইল তৈরি করা যাবে।</p>
-        <a href="/" className="mt-4 inline-block text-teal-700 underline">
+        <a
+          href="/"
+          className="mt-4 inline-block text-teal-700 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded"
+        >
           ← বিশ্লেষণ পাতায় ফিরে যান
         </a>
       </main>
@@ -38,15 +41,19 @@ export default function EvidencePage() {
 
   return (
     <main className="mx-auto max-w-2xl px-6 py-8">
-      <div className="no-print mb-6 flex justify-between">
-        <a href="/" className="text-teal-700 underline">
+      <div className="no-print mb-6 flex items-center justify-between">
+        <a
+          href="/"
+          className="inline-flex min-h-[44px] items-center text-teal-700 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded"
+        >
           ← ফিরে যান
         </a>
         <button
+          type="button"
           onClick={() => window.print()}
-          className="rounded-xl bg-teal-700 px-4 py-2 font-semibold text-white hover:bg-teal-800"
+          className="min-h-[44px] rounded-xl bg-teal-700 px-4 py-2 font-semibold text-white transition-colors duration-150 hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
         >
-          🖨️ প্রিন্ট / PDF সেভ করুন
+          প্রিন্ট / PDF সেভ করুন
         </button>
       </div>
 

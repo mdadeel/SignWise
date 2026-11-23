@@ -4,10 +4,10 @@ import { useState } from "react";
 import { DISCLAIMER_BN } from "@/lib/content";
 import type { AnalysisResult, Flag } from "@/lib/types";
 
-const RISK_STYLE: Record<string, { bar: string; chip: string; label: string }> = {
-  high: { bar: "bg-red-600", chip: "bg-red-100 text-red-800", label: "🔴 উচ্চ ঝুঁকি" },
-  medium: { bar: "bg-orange-500", chip: "bg-orange-100 text-orange-800", label: "🟠 মাঝারি ঝুঁকি" },
-  low: { bar: "bg-green-600", chip: "bg-green-100 text-green-800", label: "🟢 ঝুঁকি কম" }
+const RISK_STYLE: Record<string, { bar: string; dot: string; label: string }> = {
+  high: { bar: "bg-red-600", dot: "bg-red-600", label: "উচ্চ ঝুঁকি" },
+  medium: { bar: "bg-orange-500", dot: "bg-orange-500", label: "মাঝারি ঝুঁকি" },
+  low: { bar: "bg-green-600", dot: "bg-green-600", label: "ঝুঁকি কম" }
 };
 
 const SEV_CHIP: Record<string, string> = {
@@ -20,6 +20,7 @@ function CopyButton({ text, label }: { text: string; label?: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <button
+      type="button"
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);
@@ -29,9 +30,9 @@ function CopyButton({ text, label }: { text: string; label?: string }) {
           setCopied(false);
         }
       }}
-      className="shrink-0 rounded-lg border border-teal-700 px-3 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-50"
+      className="min-h-[44px] shrink-0 rounded-lg border border-teal-700 px-3 py-1.5 text-xs font-semibold text-teal-800 transition-colors duration-150 hover:bg-teal-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
     >
-      {copied ? "✅ কপি হয়েছে" : label || "কপি"}
+      {copied ? "কপি হয়েছে" : label || "কপি"}
     </button>
   );
 }
@@ -77,7 +78,12 @@ export default function ResultView({ result, onReset }: { result: AnalysisResult
     <section className="space-y-4">
       <div className={`rounded-xl p-4 text-white ${style.bar}`}>
         <div className="flex items-center justify-between">
-          <span className="text-xl font-bold">{style.label}</span>
+          <div className="flex items-center gap-2">
+            <span className="flex h-4 w-4 items-center justify-center rounded-full bg-white">
+              <span className={`h-2.5 w-2.5 rounded-full ${style.dot}`} />
+            </span>
+            <span className="text-xl font-bold">{style.label}</span>
+          </div>
           <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">
             HIGH {result.risk.counts.HIGH} · MEDIUM {result.risk.counts.MEDIUM} · LOW {result.risk.counts.LOW}
           </span>
@@ -87,7 +93,7 @@ export default function ResultView({ result, onReset }: { result: AnalysisResult
 
       {result.known_flags.length > 0 && (
         <div className="rounded-xl border border-red-300 bg-red-50 p-4">
-          <h3 className="font-bold text-red-800">⚠️ এই নম্বর আগেও সতর্ক-তালিকায় এসেছে</h3>
+          <h3 className="font-bold text-red-800">এই নম্বর আগেও সতর্ক-তালিকায় এসেছে</h3>
           <ul className="mt-2 space-y-1 text-sm text-red-700">
             {result.known_flags.map((k) => (
               <li key={k.identifier}>
@@ -123,7 +129,11 @@ export default function ResultView({ result, onReset }: { result: AnalysisResult
       )}
 
       <div className="card">
-        <button onClick={() => setShowRaw(!showRaw)} className="text-sm font-semibold text-teal-800">
+        <button
+          type="button"
+          onClick={() => setShowRaw(!showRaw)}
+          className="text-sm font-semibold text-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded"
+        >
           {showRaw ? "▾" : "▸"} ডকুমেন্টে যা পড়া হয়েছে (ভুল থাকলে দেখে নিন)
         </button>
         {showRaw && (
@@ -149,9 +159,9 @@ export default function ResultView({ result, onReset }: { result: AnalysisResult
                     href={c.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-1 inline-block text-sm font-semibold text-teal-700 underline"
+                    className="mt-1 inline-block text-sm font-semibold text-teal-700 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded"
                   >
-                    {c.url_label || "লিঙ্ক খুলুন"} ↗
+                    {c.url_label || "লিঙ্ক খুলুন"}
                   </a>
                 )}
               </div>
@@ -173,12 +183,17 @@ export default function ResultView({ result, onReset }: { result: AnalysisResult
       </div>
 
       <div className="flex gap-3">
-        <button onClick={openEvidence} className="btn-primary">
-          📄 প্রমাণ ফাইল (Evidence Pack) তৈরি করুন
+        <button
+          type="button"
+          onClick={openEvidence}
+          className="btn-primary min-h-[44px]"
+        >
+          প্রমাণ ফাইল (Evidence Pack) তৈরি করুন
         </button>
         <button
+          type="button"
           onClick={onReset}
-          className="rounded-xl border border-stone-300 px-4 py-3 text-sm font-semibold text-stone-600"
+          className="min-h-[44px] shrink-0 rounded-xl border border-stone-300 px-4 py-3 text-sm font-semibold text-stone-600 transition-colors duration-150 hover:bg-stone-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
         >
           নতুন ডকুমেন্ট
         </button>

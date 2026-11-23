@@ -6,9 +6,9 @@ import type { AnalysisResult } from "@/lib/types";
 
 type DocType = "job_offer" | "rental";
 
-const TABS: { id: DocType; label: string; hint: string }[] = [
-  { id: "job_offer", label: "বিদেশে চাকরির অফার", hint: "অফার লেটার, এজেন্সির মেসেজ, ভিসা পেপার" },
-  { id: "rental", label: "বাসা ভাড়ার চুক্তি", hint: "ভাড়ার চুক্তি, মালিকের লিখিত শর্ত" }
+const TABS: { id: DocType; label: string }[] = [
+  { id: "job_offer", label: "বিদেশে কাজের অফার" },
+  { id: "rental", label: "বাসা ভাড়ার চুক্তি" }
 ];
 
 export default function Home() {
@@ -72,8 +72,6 @@ export default function Home() {
     }
   }
 
-  const active = TABS.find((t) => t.id === docType)!;
-
   return (
     <main className="mx-auto max-w-2xl px-4 pb-16">
       <header className="pt-8 pb-6 text-center">
@@ -90,31 +88,36 @@ export default function Home() {
           {TABS.map((t) => (
             <button
               key={t.id}
+              type="button"
               onClick={() => setDocType(t.id)}
-              className={`flex-1 rounded-md px-3 py-2 text-sm font-semibold transition-colors ${
-                docType === t.id ? "bg-white text-teal-800 shadow" : "text-stone-500"
+              className={`flex-1 min-h-[44px] rounded-md px-3 py-2 text-center text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${
+                docType === t.id ? "bg-white text-teal-800 shadow-sm" : "text-stone-500 hover:text-stone-700"
               }`}
             >
               {t.label}
             </button>
           ))}
         </div>
-        <p className="mt-2 text-xs text-stone-500">{active.hint}</p>
+
+        <p className="mt-2 text-center text-xs text-stone-500">
+          অফার লেটার, এজেন্সির মেসেজ বা ভিসার কাগজ — লেখা পেস্ট করুন বা ছবি দিন।
+        </p>
 
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
           rows={6}
-          className="mt-3 w-full rounded-lg border border-stone-300 bg-white p-3 text-base outline-none focus:border-teal-600"
+          className="mt-3 w-full rounded-lg border border-stone-300 bg-white p-3 text-base text-stone-900 outline-none placeholder-stone-400 focus:border-teal-700 focus-visible:ring-2 focus-visible:ring-teal-700"
           placeholder={
             docType === "job_offer"
-              ? "এজেন্সির মেসেজ বা অফার লেটারের লেখা এখানে পেস্ট করুন…"
+              ? "এখানে লেখা পেস্ট করুন…"
               : "ভাড়ার চুক্তির শর্ত এখানে পেস্ট করুন…"
           }
         />
 
-        <label className="mt-3 flex cursor-pointer items-center justify-center rounded-lg border border-dashed border-stone-300 px-3 py-4 text-sm text-stone-500 hover:border-teal-600">
-          {image ? `📷 ${image.name} (ট্যাপ করে বদলান)` : "📷 অথবা ডকুমেন্টের ছবি দিন"}
+        <label className="mt-3 flex min-h-[44px] cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-stone-300 p-3 text-center text-sm text-stone-500 hover:border-teal-700 hover:text-stone-700 transition-colors duration-150 focus-within:ring-2 focus-within:ring-teal-700">
+          <span>{image ? `${image.name} (ট্যাপ করে বদলান)` : "অথবা ডকুমেন্টের ছবি দিন"}</span>
+          <span className="text-xs text-stone-400">(JPG/PNG, সর্বোচ্চ ৩.৫ মেগাবাইট)</span>
           <input
             type="file"
             accept="image/*"
@@ -124,17 +127,24 @@ export default function Home() {
           />
         </label>
 
-        {error && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+        {error && (
+          <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
+        )}
 
-        <button onClick={onAnalyze} disabled={loading} className="btn-primary mt-4">
+        <button
+          type="button"
+          onClick={onAnalyze}
+          disabled={loading}
+          className="btn-primary mt-4 min-h-[44px]"
+        >
           {loading ? "বিশ্লেষণ চলছে… (১০–২০ সেকেন্ড)" : "বিশ্লেষণ করুন"}
         </button>
       </section>
 
-      <p className="mt-4 text-center text-xs text-stone-400">
+      <p className="mt-4 text-center text-xs text-stone-500">
         SignWise আইনি পরামর্শ দেয় না — ঝুঁকির সংকেত দেয়। চূড়ান্ত যাচাই সরকারি উৎসে করুন।
         <br />
-        আপনার লেখা ডিফল্টভাবে সংরক্ষণ করা হয় না।
+        আপনার লেখা ও ছবি ডিফল্টভাবে সংরক্ষণ করা হয় না।
       </p>
     </main>
   );
