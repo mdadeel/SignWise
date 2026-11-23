@@ -1,13 +1,7 @@
-// ============================================================
-// Data layer — MongoDB Atlas (free M0) with a zero-config
-// in-memory fallback so the app ALWAYS runs, even before Prottoy
-// wires the cluster. Owner: Prottoy.
-//
-// Collections:
-//   analyses     — cached analyses, key = doc hash (saves API quota)
-//   known_flags  — wallet numbers / license numbers seen in HIGH-risk docs
-//                  ("এই নম্বর আগে N বার ফ্ল্যাগ হয়েছে" = the moat)
-// ============================================================
+// MongoDB caches analyses by hash (re-scans cost nothing) and keeps anonymous
+// known-flag counts — "এই নম্বর আগে N বার ফ্ল্যাগ হয়েছে" is the moat. Without MONGODB_URI
+// we use memory: the app must run before Atlas is wired. Cache writes are best-effort.
+// Owner: Prottoy.
 
 import { MongoClient, type Db } from "mongodb";
 import type { KnownFlag } from "./types";
@@ -27,7 +21,7 @@ declare global {
 
 function getDb(): Promise<Db> | null {
   const uri = process.env.MONGODB_URI;
-  if (!uri) return null; // in-memory mode
+  if (!uri) return null;
   if (!global.__signwiseMongo) {
     const client = new MongoClient(uri);
     global.__signwiseMongo = client.connect().then((c) => c.db("signwise"));
@@ -35,6 +29,7 @@ function getDb(): Promise<Db> | null {
   return global.__signwiseMongo;
 }
 
+/** Returns a cached analysis, or null; memory is the fallback when Atlas is unavailable. */
 export async function getCache(hash: string): Promise<{ analysis: unknown; created_at: Date } | null> {
   const dbPromise = getDb();
   if (dbPromise) {
@@ -43,12 +38,13 @@ export async function getCache(hash: string): Promise<{ analysis: unknown; creat
       const doc = (await db.collection<CacheDoc>("analyses").findOne({ _id: hash })) as CacheDoc | null;
       if (doc) return { analysis: doc.analysis, created_at: doc.created_at };
     } catch {
-      // fall through to memory
+      // Atlas is optional; memory may still have the answer.
     }
   }
   return memoryCache.get(hash) ?? null;
 }
 
+/** Stores the analysis in memory and, best-effort, in Atlas. */
 export async function putCache(hash: string, analysis: unknown): Promise<void> {
   const now = new Date();
   memoryCache.set(hash, { analysis, created_at: now });
@@ -62,15 +58,17 @@ export async function putCache(hash: string, analysis: unknown): Promise<void> {
         { upsert: true }
       );
     } catch {
-      // cache write is best-effort; analysis still returns
+      // A failed cache write must not fail the analysis.
     }
   }
 }
 
+/** Returns earlier flag counts for these identifiers, or [] when no history is available. */
 export async function lookupKnownFlags(identifiers: string[]): Promise<KnownFlag[]> {
   if (identifiers.length === 0) return [];
   const dbPromise = getDb();
-  if (!dbPromise) return []; // no DB -> no history (demo seeds come from seed script with a real URI)
+  // No database means no history; demo seeds need a real URI.
+  if (!dbPromise) return [];
   try {
     const db = await dbPromise;
     const docs = await db
@@ -88,7 +86,7 @@ export async function lookupKnownFlags(identifiers: string[]): Promise<KnownFlag
   }
 }
 
-/** Record identifiers from HIGH-risk documents so the next user sees "flagged before". */
+/** Increments anonymous counts for HIGH-risk identifiers; failures are ignored. */
 export async function recordFlags(identifiers: { value: string; kind: "wallet" | "license" }[]): Promise<void> {
   const dbPromise = getDb();
   if (!dbPromise || identifiers.length === 0) return;
@@ -106,6 +104,6 @@ export async function recordFlags(identifiers: { value: string; kind: "wallet" |
       )
     );
   } catch {
-    // best-effort
+    // History is a nice-to-have; never block the response.
   }
 }

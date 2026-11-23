@@ -1,14 +1,7 @@
-// ============================================================
-// Gemini extraction pipeline — ONE multimodal call per document:
-// photo/pasted text -> transcription -> structured JSON.
-// Owner: Adeel.
-//
-// Free-tier notes:
-// - Default model gemini-2.5-flash-lite (largest free daily quota).
-// - Every successful analysis is cached by text hash (lib/db.ts),
-//   so re-scanning the same document costs 0 API calls.
-// - Structured output (responseSchema) keeps the JSON shape stable.
-// ============================================================
+// One multimodal call reads photo and text and returns structured JSON. We
+// rejected a separate OCR step: it costs another request and loses the layout
+// cues Gemini uses to tell clauses apart. Flash-Lite keeps the free quota large,
+// and cached re-scans cost no API calls. Owner: Adeel.
 
 import { GoogleGenAI, Type } from "@google/genai";
 import type { DocType } from "./types";
@@ -139,13 +132,14 @@ function stripFences(text: string): string {
   return t;
 }
 
+/** Returns parsed extraction JSON; throws when the key is missing or the model returns nothing. */
 export async function analyzeDocument(input: AnalyzeInput): Promise<unknown> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    throw new Error("GEMINI_API_KEY is missing. Copy .env.example to .env.local and add a key from aistudio.google.com/apikey");
+    throw new Error("GEMINI_API_KEY is missing; copy .env.example to .env.local and add a key from aistudio.google.com/apikey.");
   }
   if (!input.text && !input.imageBase64) {
-    throw new Error("Nothing to analyze: send text or an image.");
+    throw new Error("Nothing to analyze; send text or an image.");
   }
 
   const ai = new GoogleGenAI({ apiKey });
@@ -175,7 +169,7 @@ export async function analyzeDocument(input: AnalyzeInput): Promise<unknown> {
   });
 
   const text = response.text ?? "";
-  if (!text) throw new Error("Model returned an empty response. Try a clearer photo or longer text.");
+  if (!text) throw new Error("Gemini returned empty text, often because the photo was unclear.");
 
   return JSON.parse(stripFences(text));
 }

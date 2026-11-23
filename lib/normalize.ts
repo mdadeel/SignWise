@@ -1,9 +1,6 @@
-// ============================================================
-// Normalizer — turns whatever JSON the LLM returned into a
-// guaranteed ExtractedFields shape. NEVER trust the model output
-// directly; rules depend on this shape being correct.
+// Never trust model output; this file guarantees the shape the rules depend on.
+// Missing values become empty ones, and an absent salary period is treated as monthly.
 // Owner: Adeel.
-// ============================================================
 
 import type { ExtractedFields, FeeItem, PaymentAccount, PenaltyItem, WhoPaysItem } from "./types";
 
@@ -68,7 +65,6 @@ function normCurrency(v: string): string {
   return v.trim().toUpperCase() || "unknown";
 }
 
-/** Convert salary to monthly figure so rules can compare against tables. */
 function monthlySalary(amount: number, period: string): number {
   if (!amount) return 0;
   const p = period.toLowerCase();
@@ -77,9 +73,10 @@ function monthlySalary(amount: number, period: string): number {
   if (/year|বছর/.test(p)) return Math.round(amount / 12);
   if (/week|সপ্তাহ/.test(p)) return amount * 4;
   if (/hour|ঘণ্টা/.test(p)) return Math.round(amount * 8 * 26);
-  return amount; // no period given -> assume monthly
+  return amount; // no period stated; we assume monthly
 }
 
+/** Returns a complete ExtractedFields shape, filling gaps with empty values. */
 export function normalizeExtraction(e: unknown, fallbackRawText = ""): ExtractedFields {
   const raw = (e ?? {}) as Record<string, unknown>;
   const quotesRaw = (raw.quotes ?? {}) as Record<string, unknown>;

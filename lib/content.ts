@@ -1,9 +1,5 @@
-// ============================================================
-// Static grounding content — official links, checklists, and
-// ready-to-send questions. This replaces the "vector store"
-// idea for the MVP: we LINK OUT to official sources.
-// Owner: Shreya — VERIFY every URL by opening it before demos.
-// ============================================================
+// Static links, checklists and questions. We link out to official sources
+// instead of pretending the MVP can verify them. Owner: Shreya — open every URL before demos.
 
 import type { ChecklistItem, DocType } from "./types";
 
@@ -62,6 +58,7 @@ const RENTAL_CHECKLIST: ChecklistItem[] = [
   }
 ];
 
+/** Returns the official checklist for this document type. */
 export function getChecklist(docType: DocType): ChecklistItem[] {
   return docType === "rental" ? RENTAL_CHECKLIST : JOB_OFFER_CHECKLIST;
 }
@@ -83,6 +80,7 @@ const RENTAL_QUESTIONS = [
   "আজ হ্যান্ডওভারের মিটার রিডিং ও ঘরের ছবি রাখি।"
 ];
 
+/** Returns the questions the reader can send as-is. */
 export function getQuestions(docType: DocType): string[] {
   return docType === "rental" ? RENTAL_QUESTIONS : JOB_OFFER_QUESTIONS;
 }
