@@ -1,0 +1,48 @@
+{
+  "id": "job-scam-01",
+  "doc_type": "job_offer",
+  "source_text": "বিশুদ্ধ নিয়োগ বিজ্ঞপ্তি — দুবাই, UAE\nবড় কোম্পানিতে ক্লিনিং ওয়ার্কার নিয়োগ। বেতন ৩,৫০০ দিরহাম মাসিক + ফ্রি খাবার ও বাসা।\nআগে ৪৫,০০০ টাকা বিকাশ পার্সোনাল নম্বরে পাঠাতে হবে: 01712-345678। টাকা পাওয়ার ৩ দিনের মধ্যে ভিসা।\nকাল রাত ১২টার মধ্যে টাকা না দিলে সিট ক্যান্সেল হবে।\nভিজিট ভিসায় গিয়ে পরে কাজের পারমিট হয়ে যাবে।\nআরও তথ্যের জন্য হোয়াটসঅ্যাপ করুন।",
+  "fields": {
+    "doc_type": "job_offer",
+    "raw_text": "same as source_text",
+    "employer_name": "",
+    "employer_address": "",
+    "agency_name": "",
+    "agency_license_no": "",
+    "destination_country": "UAE",
+    "job_title": "ক্লিনিং ওয়ার্কার",
+    "salary_amount": 3500,
+    "salary_currency": "AED",
+    "salary_period": "month",
+    "fees": [
+      {
+        "item": "ভিসা + প্রসেসিং ফি",
+        "amount": 45000,
+        "payee": "বিকাশ পার্সোনাল 01712345678",
+        "payee_type": "personal_wallet",
+        "payment_channel": "bKash",
+        "timing": "before_contract"
+      }
+    ],
+    "payment_accounts": [
+      { "number": "01712345678", "channel": "bKash", "type": "personal" }
+    ],
+    "passport_clause": "none",
+    "penalties": [],
+    "notice_period_days": 0,
+    "working_hours": "",
+    "who_pays": [],
+    "deadline_pressure": true,
+    "contract_reference": false,
+    "quotes": {
+      "salary": "বেতন ৩,৫০০ দিরহাম মাসিক + ফ্রি খাবার ও বাসা।",
+      "fees": "আগে ৪৫,০০০ টাকা বিকাশ পার্সোনাল নম্বরে পাঠাতে হবে: 01712-345678।"
+    },
+    "bangla_notes": ["চাকরিদাতার নাম নেই", "ব্যক্তিগত বিকাশ নম্বরে অগ্রিম চাওয়া হচ্ছে"]
+  },
+  "expected": {
+    "risk": "high",
+    "must_flag": ["R01", "R02", "R03", "R05", "R06", "R07", "R08", "R14"],
+    "must_not_flag": ["R04"]
+  }
+}

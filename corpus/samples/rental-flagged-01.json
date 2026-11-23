@@ -1,0 +1,54 @@
+{
+  "id": "rental-flagged-01",
+  "doc_type": "rental",
+  "source_text": "বাসা ভাড়ার চুক্তি — চট্টগ্রাম, আকবর শাহ।\nমালিক: (নাম লেখা নেই)। মাসিক ভাড়া ১৫,০০০ টাকা।\nঅগ্রিম ৩ মাসের ভাড়া ৪৫,০০০ টাকা নগদে দিতে হবে।\nবাসা ছাড়ার নোটিশ দিতে হবে ৪ মাস (১২০ দিন) আগে, নাহলে ২ মাসের ভাড়া জরিমানা হিসেবে কাটা হবে।\nচুক্তির মেয়াদ শেষ হলে স্বয়ংক্রিয়ভাবে নবায়ন হিসেবে গণ্য হবে।\nগ্যাস, বিদ্যুৎ ও পানির বিল ভাড়াটিয়া বহন করবে। লিখিত চুক্তি তৈরি হবে।",
+  "fields": {
+    "doc_type": "rental",
+    "raw_text": "same as source_text",
+    "employer_name": "",
+    "employer_address": "",
+    "agency_name": "",
+    "agency_license_no": "",
+    "destination_country": "",
+    "job_title": "",
+    "salary_amount": 15000,
+    "salary_currency": "BDT",
+    "salary_period": "month",
+    "fees": [
+      {
+        "item": "৩ মাসের অগ্রিম ভাড়া",
+        "amount": 45000,
+        "payee": "মালিক",
+        "payee_type": "unknown",
+        "payment_channel": "cash",
+        "timing": "other"
+      }
+    ],
+    "payment_accounts": [],
+    "passport_clause": "none",
+    "penalties": [
+      {
+        "description": "৪ মাস আগে নোটিশ না দিলে ২ মাসের ভাড়া জরিমানা হিসেবে কাটা হবে",
+        "amount": 30000,
+        "condition": "নোটিশ ছাড়া বাসা ছাড়া"
+      }
+    ],
+    "notice_period_days": 120,
+    "working_hours": "",
+    "who_pays": [],
+    "deadline_pressure": false,
+    "contract_reference": true,
+    "quotes": {
+      "salary": "মাসিক ভাড়া ১৫,০০০ টাকা।",
+      "fees": "অগ্রিম ৩ মাসের ভাড়া ৪৫,০০০ টাকা নগদে দিতে হবে।",
+      "penalties": "নাহলে ২ মাসের ভাড়া জরিমানা হিসেবে কাটা হবে।",
+      "notice_period": "বাসা ছাড়ার নোটিশ দিতে হবে ৪ মাস (১২০ দিন) আগে"
+    },
+    "bangla_notes": ["মালিকের নাম লেখা নেই", "স্বয়ংক্রিয় নবায়ন শর্ত আছে"]
+  },
+  "expected": {
+    "risk": "medium",
+    "must_flag": ["R10", "R11", "R12"],
+    "must_not_flag": ["R01", "R04"]
+  }
+}

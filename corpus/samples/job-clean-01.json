@@ -1,0 +1,52 @@
+{
+  "id": "job-clean-01",
+  "doc_type": "job_offer",
+  "source_text": "সমাদ ট্রেড ইন্টারন্যাশনাল (RL-1047) — সৌদি আরবে নিয়োগ\nচাকরিদাতা: Al Rajhi Facility Services, রিয়াদ।\nপদ: ফ্যাক্টরি ওয়ার্কার। মাসিক বেতন ১,১০০ রিয়াল। কর্মঘণ্টা ৮ ঘণ্টা + ওভারটাইম।\nভিসা ফি ও বিমান টিকিট চাকরিদাতা বহন করবে।\nএজেন্সি সার্ভিস চার্জ ২৫,০০০ টাকা — ব্যাংক হিসাবে জমা দিতে হবে, রসিদ দেওয়া হবে।\nসই করা লিখিত চুক্তির কপি যাত্রার আগে দেওয়া হবে। নোটিশ পিরিয়ড ১ মাস।\nপাসপোর্ট আপনার কাছেই থাকবে। যোগাযোগ: অফিস — মিরপুর রোড, ঢাকা, ফোন 029123456।",
+  "fields": {
+    "doc_type": "job_offer",
+    "raw_text": "same as source_text",
+    "employer_name": "Al Rajhi Facility Services",
+    "employer_address": "রিয়াদ, সৌদি আরব",
+    "agency_name": "সমাদ ট্রেড ইন্টারন্যাশনাল",
+    "agency_license_no": "RL-1047",
+    "destination_country": "সৌদি আরব",
+    "job_title": "ফ্যাক্টরি ওয়ার্কার",
+    "salary_amount": 1100,
+    "salary_currency": "SAR",
+    "salary_period": "month",
+    "fees": [
+      {
+        "item": "এজেন্সি সার্ভিস চার্জ",
+        "amount": 25000,
+        "payee": "এজেন্সি ব্যাংক হিসাব",
+        "payee_type": "agency",
+        "payment_channel": "bank",
+        "timing": "other"
+      }
+    ],
+    "payment_accounts": [
+      { "number": "", "channel": "bank", "type": "business" }
+    ],
+    "passport_clause": "none",
+    "penalties": [],
+    "notice_period_days": 30,
+    "working_hours": "৮ ঘণ্টা + ওভারটাইম",
+    "who_pays": [
+      { "item": "ticket", "payer": "employer" },
+      { "item": "visa", "payer": "employer" }
+    ],
+    "deadline_pressure": false,
+    "contract_reference": true,
+    "quotes": {
+      "employer_name": "চাকরিদাতা: Al Rajhi Facility Services, রিয়াদ।",
+      "salary": "মাসিক বেতন ১,১০০ রিয়াল।",
+      "fees": "এজেন্সি সার্ভিস চার্জ ২৫,০০০ টাকা — ব্যাংক হিসাবে জমা দিতে হবে, রসিদ দেওয়া হবে।"
+    },
+    "bangla_notes": ["লাইসেন্স নম্বর উল্লেখ আছে", "চুক্তির কথা লেখা আছে"]
+  },
+  "expected": {
+    "risk": "low",
+    "must_flag": [],
+    "must_not_flag": ["R01", "R02", "R03", "R08", "R14"]
+  }
+}

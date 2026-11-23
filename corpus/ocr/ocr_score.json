@@ -1,0 +1,5 @@
+{
+  "clean_cer_final": 0.6309148264984117,
+  "degraded_cer_final": 1.2658227848101262,
+  "notes": "Rendered Bangla rental contract (corpus rental-flagged-01 text + fake wallet number). Degraded = rotated 2deg, 640px, JPEG q35, darker. Model: baidu/Unlimited-OCR-2 via Baidu free Space (A10G)."
+}
