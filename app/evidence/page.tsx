@@ -1,0 +1,124 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { DISCLAIMER_BN } from "@/lib/content";
+import type { AnalysisResult } from "@/lib/types";
+
+// Evidence pack: a clean, printable summary the user can take to
+// BMET, the police or legal aid. Free PDF via browser print dialog.
+// Owner: Naimur (extend with timeline/uploads in Phase 3).
+
+export default function EvidencePage() {
+  const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem("signwise-analysis");
+      if (raw) setResult(JSON.parse(raw) as AnalysisResult);
+    } catch {
+      setResult(null);
+    }
+    setReady(true);
+  }, []);
+
+  if (!ready) return <main className="mx-auto max-w-2xl p-8 text-center text-stone-500">লোড হচ্ছে…</main>;
+
+  if (!result) {
+    return (
+      <main className="mx-auto max-w-2xl p-8 text-center">
+        <p className="text-stone-600">আগে একটি ডকুমেন্ট বিশ্লেষণ করুন, তারপর প্রমাণ ফাইল তৈরি করা যাবে।</p>
+        <a href="/" className="mt-4 inline-block text-teal-700 underline">
+          ← বিশ্লেষণ পাতায় ফিরে যান
+        </a>
+      </main>
+    );
+  }
+
+  const date = new Date(result.created_at).toLocaleString("bn-BD");
+
+  return (
+    <main className="mx-auto max-w-2xl px-6 py-8">
+      <div className="no-print mb-6 flex justify-between">
+        <a href="/" className="text-teal-700 underline">
+          ← ফিরে যান
+        </a>
+        <button
+          onClick={() => window.print()}
+          className="rounded-xl bg-teal-700 px-4 py-2 font-semibold text-white hover:bg-teal-800"
+        >
+          🖨️ প্রিন্ট / PDF সেভ করুন
+        </button>
+      </div>
+
+      <article className="rounded-xl border border-stone-300 bg-white p-6 shadow-sm">
+        <header className="border-b border-stone-200 pb-4 text-center">
+          <h1 className="text-2xl font-bold text-teal-800">SignWise প্রমাণ ফাইল</h1>
+          <p className="mt-1 text-xs text-stone-500">
+            রেফারেন্স: {result.id} · তারিখ: {date}
+          </p>
+        </header>
+
+        <section className="mt-4">
+          <p className="text-sm text-stone-600">
+            ডকুমেন্টের ধরন: <b>{result.doc_type === "rental" ? "বাসা ভাড়ার চুক্তি" : "বিদেশি চাকরির অফার"}</b>
+          </p>
+          <p className="mt-1 text-sm">
+            ঝুঁকির স্তর:{" "}
+            <b>
+              {result.risk.level === "high" ? "উচ্চ" : result.risk.level === "medium" ? "মাঝারি" : "কম"}
+            </b>{" "}
+            (HIGH {result.risk.counts.HIGH} · MEDIUM {result.risk.counts.MEDIUM} · LOW {result.risk.counts.LOW})
+          </p>
+        </section>
+
+        <section className="mt-4">
+          <h2 className="text-sm font-bold text-stone-800">যেসব শর্ত/সংকেত ধরা পড়েছে</h2>
+          <ol className="mt-2 list-decimal space-y-2 pr-4 text-sm text-stone-700">
+            {result.flags.map((f) => (
+              <li key={f.rule_id}>
+                <b>{f.title_bn}</b> [{f.severity}]{f.quote ? <> — “{f.quote}”</> : null}
+              </li>
+            ))}
+            {result.flags.length === 0 && <li>কোনো নিয়ম ভাঙা পড়েনি।</li>}
+          </ol>
+        </section>
+
+        {result.known_flags.length > 0 && (
+          <section className="mt-4">
+            <h2 className="text-sm font-bold text-stone-800">সতর্ক-তালিকায় থাকা নম্বর</h2>
+            <ul className="mt-2 list-disc pr-4 text-sm text-stone-700">
+              {result.known_flags.map((k) => (
+                <li key={k.identifier}>
+                  {k.identifier} — {k.count} বার ফ্ল্যাগ
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section className="mt-4">
+          <h2 className="text-sm font-bold text-stone-800">বিশ্লেষণের সময় পড়া লেখা (মুখ্য অংশ)</h2>
+          <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap rounded-lg bg-stone-50 p-3 text-xs text-stone-700">
+            {result.raw_text_display}
+          </pre>
+        </section>
+
+        <footer className="mt-4 border-t border-stone-200 pt-3 text-[11px] text-stone-500">
+          {DISCLAIMER_BN} · SignWise কোনো আইনি রায় দেয় না; এই ফাইল সাক্ষ্য-প্রমাণ সংগঠনের সহায়ক হিসেবে তৈরি।
+        </footer>
+      </article>
+
+      <style jsx global>{`
+        @media print {
+          .no-print {
+            display: none !important;
+          }
+          body {
+            background: white;
+          }
+        }
+      `}</style>
+    </main>
+  );
+}
