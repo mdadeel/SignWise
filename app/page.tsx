@@ -76,7 +76,6 @@ export default function Home() {
 
   return (
     <main className="mx-auto max-w-2xl px-4 pb-16">
-      {/* header */}
       <header className="pt-8 pb-6 text-center">
         <h1 className="text-3xl font-bold text-teal-800">SignWise</h1>
         <p className="mt-2 text-base text-stone-600">
@@ -86,7 +85,6 @@ export default function Home() {
 
       {result && <ResultView result={result} onReset={() => setResult(null)} />}
 
-      {/* input card */}
       <section className="card mt-2">
         <div className="flex rounded-lg border border-stone-200 bg-stone-100 p-1">
           {TABS.map((t) => (
