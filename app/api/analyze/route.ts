@@ -1,11 +1,6 @@
-// ============================================================
-// POST /api/analyze — the whole pipeline in one endpoint.
-// Owner: Adeel.
-//
-// text/image -> mask NID+passport -> cache lookup (0 API cost on hit)
-// -> Gemini multimodal extraction -> normalize -> RULES -> score
-// -> checklist + questions -> known-flag lookup -> cache write
-// ============================================================
+// POST /api/analyze — one request, one analysis. Owner: Adeel.
+// We mask first, then cache, so private numbers never reach the model and
+// repeat scans cost no API calls.
 
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
@@ -24,6 +19,7 @@ function bad(message_bn: string, status = 400) {
   return NextResponse.json({ ok: false, error_bn: message_bn }, { status });
 }
 
+/** Returns the analysis JSON, or an error response when input or Gemini fails. */
 export async function POST(req: NextRequest) {
   let body: { docType?: string; text?: string; imageBase64?: string; imageMime?: string };
   try {
@@ -41,10 +37,10 @@ export async function POST(req: NextRequest) {
     return bad("লেখা পেস্ট করুন বা ডকুমেন্টের ছবি দিন।");
   }
 
-  // Privacy: NIDs and passport numbers never reach the model.
+  // 1. Mask IDs before anything leaves the server.
   const safeText = text ? maskNid(maskPassports(text)) : "";
 
-  // Cache key: same document + same type = same answer, 0 API calls.
+  // 2. Cache by document hash; a hit skips the model entirely.
   const hashInput = `${docType}|${safeText}|${imageBase64 ? crypto.createHash("sha256").update(imageBase64).digest("hex") : ""}`;
   const docHash = crypto.createHash("sha256").update(hashInput).digest("hex");
 
@@ -54,7 +50,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, cached: true, analysis: { ...prev, cached: true } });
   }
 
-  // 1) LLM extraction (single multimodal call)
+  // 3. Extract once with Gemini, then normalize the JSON.
   let extraction: unknown;
   try {
     extraction = await analyzeDocument({
@@ -68,15 +64,14 @@ export async function POST(req: NextRequest) {
     return bad(`বিশ্লেষণ করা যায়নি: ${msg}`, 502);
   }
 
-  // 2) Normalize -> guaranteed shape
   const fields = normalizeExtraction(extraction, safeText);
   const rawText = fields.raw_text || safeText;
 
-  // 3) Rules make the final call
+  // 4. Rules decide the risk; every flag quotes its source line.
   const flags = runRules({ docType, fields, rawText });
   const risk = scoreFlags(flags);
 
-  // 4) Known-flag lookup (same wallet/license reported before)
+  // 5. Look up prior reports and assemble the response.
   const wallets = extractWalletNumbers(rawText);
   const identifiers: string[] = [...wallets, ...(fields.agency_license_no ? [fields.agency_license_no.toUpperCase()] : [])];
   const known_flags = await lookupKnownFlags(identifiers);
@@ -95,7 +90,7 @@ export async function POST(req: NextRequest) {
     created_at: new Date().toISOString()
   };
 
-  // 5) Cache + (only for HIGH risk) record identifiers for future users
+  // 6. Cache the result; record identifiers only for HIGH risk.
   await putCache(docHash, result);
   if (risk.level === "high") {
     await recordFlags([
