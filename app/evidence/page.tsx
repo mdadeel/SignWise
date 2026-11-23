@@ -21,15 +21,15 @@ export default function EvidencePage() {
     setReady(true);
   }, []);
 
-  if (!ready) return <main className="mx-auto max-w-2xl p-8 text-center text-stone-500">লোড হচ্ছে…</main>;
+  if (!ready) return <main className="mx-auto max-w-2xl p-8 text-center text-sm text-ink-muted">লোড হচ্ছে…</main>;
 
   if (!result) {
     return (
       <main className="mx-auto max-w-2xl p-8 text-center">
-        <p className="text-stone-600">আগে একটি ডকুমেন্ট বিশ্লেষণ করুন, তারপর প্রমাণ ফাইল তৈরি করা যাবে।</p>
+        <p className="text-base text-ink-secondary">আগে একটি ডকুমেন্ট বিশ্লেষণ করুন, তারপর প্রমাণ ফাইল তৈরি করা যাবে।</p>
         <a
           href="/"
-          className="mt-4 inline-block text-teal-700 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded"
+          className="mt-4 inline-block text-base font-semibold text-brand underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-1 rounded"
         >
           ← বিশ্লেষণ পাতায় ফিরে যান
         </a>
@@ -44,46 +44,58 @@ export default function EvidencePage() {
       <div className="no-print mb-6 flex items-center justify-between">
         <a
           href="/"
-          className="inline-flex min-h-[44px] items-center text-teal-700 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 rounded"
+          className="inline-flex min-h-[44px] items-center text-base font-semibold text-brand underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-1 rounded"
         >
           ← ফিরে যান
         </a>
         <button
           type="button"
           onClick={() => window.print()}
-          className="min-h-[44px] rounded-xl bg-teal-700 px-4 py-2 font-semibold text-white transition-colors duration-150 hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
+          className="min-h-[44px] rounded-xl bg-brand px-4 py-2 text-base font-semibold text-on-brand transition-colors duration-150 hover:bg-brand-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-1"
         >
           প্রিন্ট / PDF সেভ করুন
         </button>
       </div>
 
-      <article className="rounded-xl border border-stone-300 bg-white p-6 shadow-sm">
-        <header className="border-b border-stone-200 pb-4 text-center">
-          <h1 className="text-2xl font-bold text-teal-800">SignWise প্রমাণ ফাইল</h1>
-          <p className="mt-1 text-xs text-stone-500">
+      <article className="card p-6">
+        <header className="border-b border-border pb-4 text-center">
+          <h1 className="text-2xl font-bold text-brand">SignWise প্রমাণ ফাইল</h1>
+          <p className="mt-1 text-sm text-ink-muted">
             রেফারেন্স: {result.id} · তারিখ: {date}
           </p>
         </header>
 
         <section className="mt-4">
-          <p className="text-sm text-stone-600">
-            ডকুমেন্টের ধরন: <b>{result.doc_type === "rental" ? "বাসা ভাড়ার চুক্তি" : "বিদেশি চাকরির অফার"}</b>
+          <p className="text-base text-ink-secondary">
+            ডকুমেন্টের ধরন: <b className="font-semibold text-ink">{result.doc_type === "rental" ? "বাসা ভাড়ার চুক্তি" : "বিদেশি চাকরির অফার"}</b>
           </p>
-          <p className="mt-1 text-sm">
+          <p className="mt-1 text-base text-ink-secondary">
             ঝুঁকির স্তর:{" "}
-            <b>
+            <b
+              className={`font-semibold ${
+                result.risk.level === "high"
+                  ? "text-danger-text"
+                  : result.risk.level === "medium"
+                  ? "text-warning-text"
+                  : "text-success-text"
+              }`}
+            >
               {result.risk.level === "high" ? "উচ্চ" : result.risk.level === "medium" ? "মাঝারি" : "কম"}
             </b>{" "}
-            (HIGH {result.risk.counts.HIGH} · MEDIUM {result.risk.counts.MEDIUM} · LOW {result.risk.counts.LOW})
+            <span className="text-sm text-ink-muted">
+              (HIGH {result.risk.counts.HIGH} · MEDIUM {result.risk.counts.MEDIUM} · LOW {result.risk.counts.LOW})
+            </span>
           </p>
         </section>
 
         <section className="mt-4">
-          <h2 className="text-sm font-bold text-stone-800">যেসব শর্ত/সংকেত ধরা পড়েছে</h2>
-          <ol className="mt-2 list-decimal space-y-2 pr-4 text-sm text-stone-700">
+          <h2 className="text-lg font-bold text-ink">যেসব শর্ত/সংকেত ধরা পড়েছে</h2>
+          <ol className="mt-2 list-decimal space-y-2 pr-4 text-base text-ink-secondary leading-relaxed">
             {result.flags.map((f) => (
               <li key={f.rule_id}>
-                <b>{f.title_bn}</b> [{f.severity}]{f.quote ? <> — “{f.quote}”</> : null}
+                <b className="font-semibold text-ink">{f.title_bn}</b>{" "}
+                <span className="text-sm font-semibold text-ink-muted">[{f.severity}]</span>
+                {f.quote ? <> — “{f.quote}”</> : null}
               </li>
             ))}
             {result.flags.length === 0 && <li>কোনো নিয়ম ভাঙা পড়েনি।</li>}
@@ -91,9 +103,9 @@ export default function EvidencePage() {
         </section>
 
         {result.known_flags.length > 0 && (
-          <section className="mt-4">
-            <h2 className="text-sm font-bold text-stone-800">সতর্ক-তালিকায় থাকা নম্বর</h2>
-            <ul className="mt-2 list-disc pr-4 text-sm text-stone-700">
+          <section className="mt-4 rounded-lg border border-danger/30 bg-danger-soft p-3">
+            <h2 className="text-base font-bold text-danger-text">সতর্ক-তালিকায় থাকা নম্বর</h2>
+            <ul className="mt-2 list-disc pr-4 text-base text-danger-text">
               {result.known_flags.map((k) => (
                 <li key={k.identifier}>
                   {k.identifier} — {k.count} বার ফ্ল্যাগ
@@ -104,13 +116,13 @@ export default function EvidencePage() {
         )}
 
         <section className="mt-4">
-          <h2 className="text-sm font-bold text-stone-800">বিশ্লেষণের সময় পড়া লেখা (মুখ্য অংশ)</h2>
-          <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap rounded-lg bg-stone-50 p-3 text-xs text-stone-700">
+          <h2 className="text-lg font-bold text-ink">বিশ্লেষণের সময় পড়া লেখা (মুখ্য অংশ)</h2>
+          <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap rounded-lg border border-border bg-subtle p-3 text-sm text-ink-secondary font-bangla leading-relaxed">
             {result.raw_text_display}
           </pre>
         </section>
 
-        <footer className="mt-4 border-t border-stone-200 pt-3 text-[11px] text-stone-500">
+        <footer className="mt-4 border-t border-border pt-3 text-xs text-ink-muted leading-relaxed">
           {DISCLAIMER_BN} · SignWise কোনো আইনি রায় দেয় না; এই ফাইল সাক্ষ্য-প্রমাণ সংগঠনের সহায়ক হিসেবে তৈরি।
         </footer>
       </article>
@@ -120,8 +132,11 @@ export default function EvidencePage() {
           .no-print {
             display: none !important;
           }
-          body {
-            background: white;
+          body, article, section, header, footer, div, p, span, li, pre, b, h1, h2, h3, h4 {
+            background: white !important;
+            color: black !important;
+            border-color: #d1d5db !important;
+            box-shadow: none !important;
           }
         }
       `}</style>

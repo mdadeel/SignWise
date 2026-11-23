@@ -75,8 +75,8 @@ export default function Home() {
   return (
     <main className="mx-auto max-w-2xl px-4 pb-16">
       <header className="pt-8 pb-6 text-center">
-        <h1 className="text-3xl font-bold text-teal-800">SignWise</h1>
-        <p className="mt-2 text-base text-stone-600">
+        <h1 className="text-3xl font-bold text-brand">SignWise</h1>
+        <p className="mt-2 text-base text-ink-secondary">
           টাকা দেওয়ার আগে। সই করার আগে। আপনার অধিকার জানুন।
         </p>
       </header>
@@ -84,14 +84,14 @@ export default function Home() {
       {result && <ResultView result={result} onReset={() => setResult(null)} />}
 
       <section className="card mt-2">
-        <div className="flex rounded-lg border border-stone-200 bg-stone-100 p-1">
+        <div className="flex rounded-lg border border-border bg-subtle p-1">
           {TABS.map((t) => (
             <button
               key={t.id}
               type="button"
               onClick={() => setDocType(t.id)}
-              className={`flex-1 min-h-[44px] rounded-md px-3 py-2 text-center text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 ${
-                docType === t.id ? "bg-white text-teal-800 shadow-sm" : "text-stone-500 hover:text-stone-700"
+              className={`flex-1 min-h-[44px] rounded-md px-3 py-2 text-center text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-1 ${
+                docType === t.id ? "bg-surface text-brand-strong shadow-sm" : "text-ink-muted hover:text-ink-secondary"
               }`}
             >
               {t.label}
@@ -99,7 +99,7 @@ export default function Home() {
           ))}
         </div>
 
-        <p className="mt-2 text-center text-xs text-stone-500">
+        <p className="mt-2 text-center text-sm text-ink-muted leading-relaxed">
           অফার লেটার, এজেন্সির মেসেজ বা ভিসার কাগজ — লেখা পেস্ট করুন বা ছবি দিন।
         </p>
 
@@ -107,7 +107,7 @@ export default function Home() {
           value={text}
           onChange={(e) => setText(e.target.value)}
           rows={6}
-          className="mt-3 w-full rounded-lg border border-stone-300 bg-white p-3 text-base text-stone-900 outline-none placeholder-stone-400 focus:border-teal-700 focus-visible:ring-2 focus-visible:ring-teal-700"
+          className="mt-3 w-full rounded-lg border border-border bg-surface p-3 text-base text-ink outline-none placeholder:text-ink-faint focus:border-border-strong focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-1 leading-relaxed"
           placeholder={
             docType === "job_offer"
               ? "এখানে লেখা পেস্ট করুন…"
@@ -115,9 +115,9 @@ export default function Home() {
           }
         />
 
-        <label className="mt-3 flex min-h-[44px] cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-stone-300 p-3 text-center text-sm text-stone-500 hover:border-teal-700 hover:text-stone-700 transition-colors duration-150 focus-within:ring-2 focus-within:ring-teal-700">
-          <span>{image ? `${image.name} (ট্যাপ করে বদলান)` : "অথবা ডকুমেন্টের ছবি দিন"}</span>
-          <span className="text-xs text-stone-400">(JPG/PNG, সর্বোচ্চ ৩.৫ মেগাবাইট)</span>
+        <label className="mt-3 flex min-h-[44px] cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-border-strong p-3 text-center text-sm text-ink-secondary hover:border-brand hover:text-ink transition-colors duration-150 focus-within:ring-2 focus-within:ring-focus-ring focus-within:ring-offset-1">
+          <span className="font-medium">{image ? `${image.name} (ট্যাপ করে বদলান)` : "অথবা ডকুমেন্টের ছবি দিন"}</span>
+          <span className="text-sm text-ink-muted">(JPG/PNG, সর্বোচ্চ ৩.৫ মেগাবাইট)</span>
           <input
             type="file"
             accept="image/*"
@@ -128,7 +128,9 @@ export default function Home() {
         </label>
 
         {error && (
-          <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
+          <p className="mt-3 rounded-lg border border-danger/20 bg-danger-soft px-3 py-2 text-sm font-medium text-danger-text">
+            {error}
+          </p>
         )}
 
         <button
@@ -141,11 +143,10 @@ export default function Home() {
         </button>
       </section>
 
-      <p className="mt-4 text-center text-xs text-stone-500">
-        SignWise আইনি পরামর্শ দেয় না — ঝুঁকির সংকেত দেয়। চূড়ান্ত যাচাই সরকারি উৎসে করুন।
-        <br />
-        আপনার লেখা ও ছবি ডিফল্টভাবে সংরক্ষণ করা হয় না।
-      </p>
+      <footer className="mt-4 text-center text-sm text-ink-muted leading-relaxed">
+        <p>SignWise আইনি পরামর্শ দেয় না — ঝুঁকির সংকেত দেয়। চূড়ান্ত যাচাই সরকারি উৎসে করুন।</p>
+        <p className="mt-1">আপনার লেখা ও ছবি ডিফল্টভাবে সংরক্ষণ করা হয় না।</p>
+      </footer>
     </main>
   );
 }

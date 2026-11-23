@@ -4,21 +4,60 @@
 
 :root {
   color-scheme: light;
+
+  /* Surface and Background Tokens */
+  --bg-page: 250 250 249; /* stone-50 */
+  --bg-surface: 255 255 255; /* white */
+  --bg-subtle: 245 245 244; /* stone-100 */
+  --border: 231 229 228; /* stone-200 */
+  --border-strong: 168 162 158; /* stone-400 */
+
+  /* Typography Contrast Tokens */
+  --text-primary: 28 25 23; /* stone-900 */
+  --text-secondary: 68 64 60; /* stone-700 */
+  --text-muted: 87 83 78; /* stone-600 */
+  --text-faint: 168 162 158; /* stone-400 */
+
+  /* Brand Tokens */
+  --brand: 15 118 110; /* teal-700 */
+  --brand-strong: 17 94 89; /* teal-800 */
+  --on-brand: 255 255 255; /* white */
+
+  /* Semantic Danger Tokens */
+  --danger: 185 28 28; /* red-700 */
+  --danger-soft: 254 226 226; /* red-100 */
+  --on-danger: 255 255 255; /* white */
+  --danger-text: 153 27 27; /* red-800 */
+
+  /* Semantic Warning Tokens */
+  --warning: 194 65 12; /* orange-700 */
+  --warning-soft: 255 237 213; /* orange-100 */
+  --on-warning: 255 255 255; /* white */
+  --warning-text: 154 52 18; /* orange-800 */
+
+  /* Semantic Success Tokens */
+  --success: 22 101 52; /* green-700 */
+  --success-soft: 220 252 231; /* green-100 */
+  --on-success: 255 255 255; /* white */
+  --success-text: 22 101 52; /* green-800 */
+
+  /* Interactive Focus Token */
+  --focus-ring: 15 118 110; /* teal-700 */
 }
 
 body {
-  @apply bg-stone-50 text-stone-900 antialiased;
+  @apply bg-page text-ink antialiased;
 }
 
 /* the exact source line shown inside a flag card */
 .quote-box {
-  @apply mt-3 rounded-lg border-l-4 border-amber-400 bg-amber-50 px-3 py-2 text-sm text-stone-700;
+  @apply mt-3 rounded-lg border-l-4 border-amber-400 bg-subtle px-3 py-2 text-base text-ink-secondary;
 }
 
 .btn-primary {
-  @apply w-full rounded-xl bg-teal-700 px-4 py-3 text-center text-base font-semibold text-white transition-colors duration-150 hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 disabled:opacity-50;
+  @apply w-full rounded-xl bg-brand px-4 py-3 text-center text-base font-semibold text-on-brand transition-colors duration-150 hover:bg-brand-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-1 disabled:opacity-50;
 }
 
 .card {
-  @apply rounded-xl border border-stone-200 bg-white p-4 shadow-sm;
+  @apply rounded-xl border border-border bg-surface p-4 shadow-sm;
 }
