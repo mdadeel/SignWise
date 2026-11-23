@@ -97,7 +97,7 @@ export default function ResultView({ result, onReset }: { result: AnalysisResult
           <ul className="mt-2 space-y-1 text-base text-danger-text">
             {result.known_flags.map((k) => (
               <li key={k.identifier}>
-                {k.kind === "wallet" ? "ওয়ালেট নম্বর" : "লাইসেন্স নম্বর"} <b>{k.identifier}</b> — আগে {k.count} বার ফ্ল্যাগ হয়েছে
+                {k.kind === "wallet" ? "ওয়ালেট নম্বর" : "লাইসেন্স নম্বর"} <b>{k.identifier}</b>, আগে {k.count} বার ফ্ল্যাগ হয়েছে
               </li>
             ))}
           </ul>
@@ -119,7 +119,7 @@ export default function ResultView({ result, onReset }: { result: AnalysisResult
 
       {result.ai_notes.length > 0 && (
         <div className="card">
-          <h3 className="text-base font-bold text-ink-secondary">আরও যা পড়েছি (AI পর্যবেক্ষণ — চূড়ান্ত রায় নয়)</h3>
+          <h3 className="text-base font-bold text-ink-secondary">আরও যা পড়েছি (AI পর্যবেক্ষণ, চূড়ান্ত রায় নয়)</h3>
           <ul className="mt-2 list-disc space-y-1 pr-4 text-base text-ink-secondary leading-relaxed">
             {result.ai_notes.map((note, i) => (
               <li key={i}>{note}</li>

@@ -95,7 +95,7 @@ export default function EvidencePage() {
               <li key={f.rule_id}>
                 <b className="font-semibold text-ink">{f.title_bn}</b>{" "}
                 <span className="text-sm font-semibold text-ink-muted">[{f.severity}]</span>
-                {f.quote ? <> — “{f.quote}”</> : null}
+                {f.quote ? <>, “{f.quote}”</> : null}
               </li>
             ))}
             {result.flags.length === 0 && <li>কোনো নিয়ম ভাঙা পড়েনি।</li>}
@@ -108,7 +108,7 @@ export default function EvidencePage() {
             <ul className="mt-2 list-disc pr-4 text-base text-danger-text">
               {result.known_flags.map((k) => (
                 <li key={k.identifier}>
-                  {k.identifier} — {k.count} বার ফ্ল্যাগ
+                  {k.identifier}, {k.count} বার ফ্ল্যাগ
                 </li>
               ))}
             </ul>

@@ -73,8 +73,8 @@ export default function Home() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 pb-16">
-      <header className="pt-8 pb-6 text-center">
+    <main className="mx-auto my-auto w-full max-w-2xl px-4 py-8">
+      <header className="pt-4 pb-6 text-center">
         <h1 className="text-3xl font-bold text-brand">SignWise</h1>
         <p className="mt-2 text-base text-ink-secondary">
           টাকা দেওয়ার আগে। সই করার আগে। আপনার অধিকার জানুন।
@@ -100,7 +100,7 @@ export default function Home() {
         </div>
 
         <p className="mt-2 text-center text-sm text-ink-muted leading-relaxed">
-          অফার লেটার, এজেন্সির মেসেজ বা ভিসার কাগজ — লেখা পেস্ট করুন বা ছবি দিন।
+          অফার লেটার, এজেন্সির মেসেজ বা ভিসার কাগজ, লেখা পেস্ট করুন বা ছবি দিন।
         </p>
 
         <textarea
@@ -144,7 +144,7 @@ export default function Home() {
       </section>
 
       <footer className="mt-4 text-center text-sm text-ink-muted leading-relaxed">
-        <p>SignWise আইনি পরামর্শ দেয় না — ঝুঁকির সংকেত দেয়। চূড়ান্ত যাচাই সরকারি উৎসে করুন।</p>
+        <p>SignWise আইনি পরামর্শ দেয় না, ঝুঁকির সংকেত দেয়। চূড়ান্ত যাচাই সরকারি উৎসে করুন।</p>
         <p className="mt-1">আপনার লেখা ও ছবি ডিফল্টভাবে সংরক্ষণ করা হয় না।</p>
       </footer>
     </main>
