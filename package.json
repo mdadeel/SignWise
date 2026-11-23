@@ -1,0 +1,29 @@
+{
+  "name": "signwise",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "corpus": "tsx scripts/check-corpus.ts",
+    "seed": "node scripts/seed-known-flags.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "mongodb": "^6.8.0",
+    "next": "14.2.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "autoprefixer": "^10.4.19",
+    "postcss": "^8.4.38",
+    "tailwindcss": "^3.4.4",
+    "tsx": "^4.16.0",
+    "typescript": "^5.5.3"
+  }
+}
