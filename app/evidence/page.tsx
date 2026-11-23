@@ -4,9 +4,8 @@ import { useEffect, useState } from "react";
 import { DISCLAIMER_BN } from "@/lib/content";
 import type { AnalysisResult } from "@/lib/types";
 
-// Evidence pack: a clean, printable summary the user can take to
-// BMET, the police or legal aid. Free PDF via browser print dialog.
-// Owner: Naimur (extend with timeline/uploads in Phase 3).
+// A printable summary to take to BMET, the police or legal aid. The PDF comes
+// from the browser print dialog. Owner: Naimur; scope for timeline/uploads is in docs/.
 
 export default function EvidencePage() {
   const [result, setResult] = useState<AnalysisResult | null>(null);

@@ -69,13 +69,12 @@ export default function ResultView({ result, onReset }: { result: AnalysisResult
       window.sessionStorage.setItem("signwise-analysis", JSON.stringify(result));
       window.location.href = "/evidence";
     } catch {
-      // ignore
+      // Private browsing can block sessionStorage; the page still renders.
     }
   }
 
   return (
     <section className="space-y-4">
-      {/* risk banner */}
       <div className={`rounded-xl p-4 text-white ${style.bar}`}>
         <div className="flex items-center justify-between">
           <span className="text-xl font-bold">{style.label}</span>
@@ -86,7 +85,6 @@ export default function ResultView({ result, onReset }: { result: AnalysisResult
         <p className="mt-2 text-sm">{result.risk.summary_bn}</p>
       </div>
 
-      {/* known flags (same wallet/license reported before) */}
       {result.known_flags.length > 0 && (
         <div className="rounded-xl border border-red-300 bg-red-50 p-4">
           <h3 className="font-bold text-red-800">⚠️ এই নম্বর আগেও সতর্ক-তালিকায় এসেছে</h3>
@@ -100,7 +98,6 @@ export default function ResultView({ result, onReset }: { result: AnalysisResult
         </div>
       )}
 
-      {/* rule flags */}
       {result.flags.length > 0 ? (
         <div className="space-y-3">
           <h3 className="text-lg font-bold text-stone-800">যেসব জায়গায় সাবধান হোন ({result.flags.length})</h3>
@@ -114,7 +111,6 @@ export default function ResultView({ result, onReset }: { result: AnalysisResult
         </div>
       )}
 
-      {/* AI observations */}
       {result.ai_notes.length > 0 && (
         <div className="card">
           <h3 className="text-sm font-bold text-stone-700">আরও যা পড়েছি (AI পর্যবেক্ষণ — চূড়ান্ত রায় নয়)</h3>
@@ -126,7 +122,6 @@ export default function ResultView({ result, onReset }: { result: AnalysisResult
         </div>
       )}
 
-      {/* what we read */}
       <div className="card">
         <button onClick={() => setShowRaw(!showRaw)} className="text-sm font-semibold text-teal-800">
           {showRaw ? "▾" : "▸"} ডকুমেন্টে যা পড়া হয়েছে (ভুল থাকলে দেখে নিন)
@@ -138,7 +133,6 @@ export default function ResultView({ result, onReset }: { result: AnalysisResult
         )}
       </div>
 
-      {/* checklist */}
       <div className="card">
         <h3 className="text-lg font-bold text-stone-800">টাকা দেওয়ার আগে এই কাজগুলো করুন</h3>
         <ol className="mt-3 space-y-3">
@@ -166,7 +160,6 @@ export default function ResultView({ result, onReset }: { result: AnalysisResult
         </ol>
       </div>
 
-      {/* questions to ask */}
       <div className="card">
         <h3 className="text-lg font-bold text-stone-800">তাদের এই প্রশ্নগুলো করুন</h3>
         <ul className="mt-3 space-y-2">
@@ -179,7 +172,6 @@ export default function ResultView({ result, onReset }: { result: AnalysisResult
         </ul>
       </div>
 
-      {/* evidence pack + reset */}
       <div className="flex gap-3">
         <button onClick={openEvidence} className="btn-primary">
           📄 প্রমাণ ফাইল (Evidence Pack) তৈরি করুন
