@@ -1,16 +1,7 @@
-// ============================================================
-// SignWise RULE ENGINE — the heart of the product.
-//
-// The LLM only reads and extracts. THESE rules make the final
-// red-flag call, and every flag carries the exact source line.
-// Owner: Prattoy (logic) with Shreya auditing the wording/facts.
-//
-// How to add a rule (Phase 2 target: 25):
-//   1. Add a Rule object to RULES with id R16, R17 ...
-//   2. check() returns { quote?, severity? } if triggered, else null.
-//   3. Add a corpus sample to corpus/samples + expected flags.
-//   4. Run `npm run corpus`.
-// ============================================================
+// Gemini reads the document; these rules decide what it means. Every flag
+// carries the source line so the reader can check the claim themselves.
+// Owner: Prattoy (logic); Shreya audits wording and fee facts.
+// New rules need a corpus sample: see CONTRIBUTING.md.
 
 import type { DocType, Flag, Risk, Severity } from "./types";
 import type { ExtractedFields } from "./types";
@@ -40,9 +31,9 @@ export interface Rule {
   check: (ctx: RuleContext) => RuleHit | null;
 }
 
-// ---------- helpers ----------
-
-/** Return the first line of rawText matching pred (for exact quotes). */
+// We split on newline, danda and sentence-ending dot; dense Bangla prose may
+// still arrive as one long line.
+/** Returns the first matching line, or null, so a flag can quote the original. */
 export function findLine(rawText: string, pred: (line: string) => boolean): string | null {
   for (const raw of rawText.split(/\n|।|(?<=\.)\s/)) {
     const line = raw.trim();
@@ -53,7 +44,7 @@ export function findLine(rawText: string, pred: (line: string) => boolean): stri
 
 const has = (text: string, re: RegExp) => re.test(text);
 
-// Tune with Shreya against current BMET fee schedule / real salary data.
+// Rough monthly pay by currency for the salary-lure check; verify with Shreya.
 const TYPICAL_MONTHLY: Record<string, number> = {
   AED: 900, // UAE unskilled/semi-skilled
   SAR: 1100, // Saudi Arabia
@@ -65,11 +56,11 @@ const TYPICAL_MONTHLY: Record<string, number> = {
   USD: 400,
   BDT: 15000 // domestic reference point
 };
-const FEE_TOTAL_WARN_BDT = 35_000; // above this, flag agency fees as heavy (MEDIUM)
-
-// ---------- the 15 launch rules ----------
+// 35k BDT is our warning line for total fees; Shreya checks it against the BMET schedule.
+const FEE_TOTAL_WARN_BDT = 35_000;
 
 export const RULES: Rule[] = [
+  // Payment demanded into a personal wallet. HIGH: the money is gone before any contract.
   {
     id: "R01",
     applies_to: "both",
@@ -96,6 +87,7 @@ export const RULES: Rule[] = [
       return line ? { quote: line } : null;
     }
   },
+  // Money asked for before a written contract. HIGH: the classic advance-fee setup.
   {
     id: "R02",
     applies_to: "job_offer",
@@ -109,6 +101,7 @@ export const RULES: Rule[] = [
       return null;
     }
   },
+  // No employer named, only a country or a promise. HIGH: nobody to verify or chase.
   {
     id: "R03",
     applies_to: "job_offer",
@@ -118,6 +111,7 @@ export const RULES: Rule[] = [
     fix_hint_bn: "চাকরিদাতার পুরো নাম, ঠিকানা ও যোগাযোগ নম্বর লিখিতভাবে চান।",
     check: ({ fields }) => (fields.employer_name ? null : {})
   },
+  // Passport handed over or held by the recruiter. HIGH: it removes the worker's leverage.
   {
     id: "R04",
     applies_to: "both",
@@ -130,6 +124,7 @@ export const RULES: Rule[] = [
       return { quote: fields.quotes.passport_clause || undefined };
     }
   },
+  // Work offered on a visit visa. HIGH: the worker would be in the country illegally.
   {
     id: "R05",
     applies_to: "job_offer",
@@ -144,6 +139,7 @@ export const RULES: Rule[] = [
       return null;
     }
   },
+  // Salary far above local norms. MEDIUM: a lure, not proof on its own.
   {
     id: "R06",
     applies_to: "job_offer",
@@ -160,6 +156,7 @@ export const RULES: Rule[] = [
       return null;
     }
   },
+  // Deadline pressure, like "today only". MEDIUM: it stops the reader checking.
   {
     id: "R07",
     applies_to: "both",
@@ -175,6 +172,7 @@ export const RULES: Rule[] = [
       return fields.deadline_pressure ? {} : null;
     }
   },
+  // Missing or malformed BMET licence number. MEDIUM: unlicensed recruiting is not legitimate.
   {
     id: "R08",
     applies_to: "job_offer",
@@ -190,6 +188,7 @@ export const RULES: Rule[] = [
       return null;
     }
   },
+  // No breakdown of who pays travel, visa and food. MEDIUM: hidden costs arrive later.
   {
     id: "R09",
     applies_to: "job_offer",
@@ -199,6 +198,7 @@ export const RULES: Rule[] = [
     fix_hint_bn: "লিখিতভাবে চান: টিকিট, ভিসা, মেডিকেল, খাবার ও বাসার খরচ কে বহন করবে।",
     check: ({ fields }) => (fields.who_pays.length === 0 ? {} : null)
   },
+  // Penalty equal to a whole month's pay. MEDIUM: disproportionate leverage.
   {
     id: "R10",
     applies_to: "both",
@@ -218,6 +218,7 @@ export const RULES: Rule[] = [
       return null;
     }
   },
+  // Notice missing for jobs, or over 90 days for rentals. MEDIUM: it locks the reader in.
   {
     id: "R11",
     applies_to: "both",
@@ -239,6 +240,7 @@ export const RULES: Rule[] = [
       return null;
     }
   },
+  // Auto-renewal clause. MEDIUM: the tenant can be committed without a new agreement.
   {
     id: "R12",
     applies_to: "rental",
@@ -252,6 +254,7 @@ export const RULES: Rule[] = [
       return null;
     }
   },
+  // Only WhatsApp or Facebook contact. MEDIUM: no office to visit, no address to trace.
   {
     id: "R13",
     applies_to: "both",
@@ -267,6 +270,7 @@ export const RULES: Rule[] = [
       return null;
     }
   },
+  // Total fees above the usual range. MEDIUM: the threshold is a research call, not law.
   {
     id: "R14",
     applies_to: "job_offer",
@@ -276,8 +280,8 @@ export const RULES: Rule[] = [
     fix_hint_bn: "সরকারি নির্ধারিত ফি-র তালিকা BMET ওয়েবসাইটে দেখুন; রসিদ ছাড়া টাকা দেবেন না।",
     check: ({ fields, rawText }) => {
       const total = fields.fees.reduce((sum, f) => sum + (f.amount > 0 ? f.amount : 0), 0);
-      // Fees are BDT-suspected if the doc mentions টাকা/৳ anywhere, or payments run
-      // through local channels (bKash/Nagad/Rocket/cash/bank).
+      // We treat fees as BDT when টাকা/৳ appears or payment runs through a local
+      // channel; cross-currency offers need a different threshold.
       const bdtSuspected =
         /টাকা|৳|taka|bdt/i.test(rawText) ||
         fields.fees.some(
@@ -289,6 +293,7 @@ export const RULES: Rule[] = [
       return null;
     }
   },
+  // No contract or receipt mentioned at all. LOW: weak evidence, not proof of fraud.
   {
     id: "R15",
     applies_to: "both",
@@ -301,8 +306,7 @@ export const RULES: Rule[] = [
   }
 ];
 
-// ---------- runner + scorer ----------
-
+/** Returns flags sorted by severity; one broken rule is skipped, not fatal. */
 export function runRules(ctx: RuleContext): Flag[] {
   const flags: Flag[] = [];
   for (const rule of RULES) {
@@ -311,7 +315,7 @@ export function runRules(ctx: RuleContext): Flag[] {
     try {
       hit = rule.check(ctx);
     } catch {
-      // a broken rule must never crash the analysis — skip it
+      // A bad rule should not sink the whole analysis.
       hit = null;
     }
     if (!hit) continue;
@@ -334,6 +338,8 @@ const SUMMARY: Record<Risk["level"], string> = {
   low: "ঝুঁকি কম দেখা যাচ্ছে — তবু লিখিত চুক্তি ও রসিদ ছাড়া কোনো টাকা দেবেন না।"
 };
 
+// HIGH is decisive on its own; two MEDIUMs are needed because one gap alone is common.
+/** Returns the risk level, its Bangla summary and the severity counts. */
 export function scoreFlags(flags: Flag[]): Risk {
   const counts = {
     HIGH: flags.filter((f) => f.severity === "HIGH").length,
