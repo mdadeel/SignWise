@@ -1,8 +1,5 @@
-// ============================================================
-// Corpus runner — offline test of the rule engine (no LLM, no DB).
-// Run: npm run corpus
-// Owner: Prattoy. Exits non-zero if any sample fails.
-// ============================================================
+// Offline check of the rule engine. No API key, no database.
+// Run: npm run corpus. Owner: Prattoy; a failing sample should block the commit.
 
 import fs from "fs";
 import path from "path";
@@ -29,7 +26,7 @@ console.log("-".repeat(90));
 
 for (const file of files) {
   const sample = JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")) as Sample;
-  // hand-labeled corpus fields may reference the source text instead of copying it
+  // Hand-labeled fields may point at the source text instead of copying it.
   const labeled = { ...(sample.fields as Record<string, unknown>), raw_text: sample.source_text };
   const fields = normalizeExtraction(labeled, sample.source_text);
   const flags = runRules({ docType: sample.doc_type, fields, rawText: fields.raw_text || sample.source_text });

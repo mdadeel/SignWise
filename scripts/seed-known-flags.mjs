@@ -1,10 +1,6 @@
-// ============================================================
-// Seed known_flags with SAMPLE data for demos.
-// Run: npm run seed   (requires MONGODB_URI in .env.local)
-// Owner: Prottoy.
-// ⚠️ All numbers below are fake placeholders — never seed a real
-// person's number. In the pilot, real reports accumulate on their own.
-// ============================================================
+// Seed sample known_flags for demos. Run: npm run seed (needs MONGODB_URI in .env.local).
+// Owner: Prottoy. Every number below is fake; real reports accumulate on their own.
+// Never seed a real person's number.
 
 import fs from "fs";
 import path from "path";
