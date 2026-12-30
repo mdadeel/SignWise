@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { DISCLAIMER_BN } from "@/lib/content";
+import { maskIdentifier } from "@/lib/mask";
 import type { AnalysisResult } from "@/lib/types";
 
 // A printable summary to take to BMET, the police or legal aid. The PDF comes
@@ -206,9 +207,9 @@ export default function EvidencePage() {
           <section className="mt-6 break-inside-avoid rounded-lg border border-danger/30 bg-danger-soft p-4">
             <h2 className="text-base font-bold text-danger-text">৩. সতর্ক-তালিকায় থাকা নম্বর</h2>
             <ul className="mt-2 list-disc space-y-1 pr-4 text-sm md:text-base text-danger-text leading-relaxed">
-              {result.known_flags.map((k) => (
-                <li key={k.identifier}>
-                  {k.kind === "wallet" ? "মোবাইল ওয়ালেট নম্বর" : "লাইসেন্স নম্বর"} <b className="font-bold">{k.identifier}</b>, আগে {k.count} বার ফ্ল্যাগ হয়েছে
+              {result.known_flags.map((k, i) => (
+                <li key={`${k.kind}-${i}`}>
+                  {k.kind === "wallet" ? "মোবাইল ওয়ালেট নম্বর" : "লাইসেন্স নম্বর"} <b className="font-bold">{maskIdentifier(k.identifier)}</b>, আগে {k.count} বার ফ্ল্যাগ হয়েছে
                 </li>
               ))}
             </ul>

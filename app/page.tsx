@@ -145,7 +145,12 @@ export default function Home() {
 
       <footer className="mt-4 text-center text-sm text-ink-muted leading-relaxed">
         <p>SignWise আইনি পরামর্শ দেয় না, ঝুঁকির সংকেত দেয়। চূড়ান্ত যাচাই সরকারি উৎসে করুন।</p>
-        <p className="mt-1">আপনার লেখা ও ছবি ডিফল্টভাবে সংরক্ষণ করা হয় না।</p>
+        <p className="mt-1">
+          লেখা ও ছবি পড়ার জন্য Google Gemini-তে পাঠানো হয়; পেস্ট করা লেখার NID ও পাসপোর্ট নম্বর আগেই ঢেকে দেওয়া হয়।
+        </p>
+        <p className="mt-1">
+          ছবি সংরক্ষণ করা হয় না। নম্বর ঢাকা বিশ্লেষণ ফলাফল ক্যাশে রাখা হয়, আর উচ্চ ঝুঁকির ডকুমেন্টের ওয়ালেট ও লাইসেন্স নম্বর গণনা করা হয়।
+        </p>
       </footer>
     </main>
   );

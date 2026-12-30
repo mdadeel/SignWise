@@ -96,7 +96,12 @@ scripts/seed-known-flags.mjs demo seed for "flagged N times before" → `npm run
 
 ## Privacy
 
-- NID/passport numbers are masked **before** the model call.
-- Phone/wallet numbers stay for fraud detection but are masked in all display/log output.
-- Analyses are cached by content hash; uploaded images are never stored by default.
-- Nothing links back to a real identity — report linking is on anonymous numbers only.
+- **Pasted text:** NID/passport numbers are masked **before** the model call.
+- **Photos** are sent to Google Gemini as they are, because masking inside an image is not possible here.
+  NID/passport numbers in Gemini's transcription and quotes are masked before the result is cached or returned.
+- Phone/wallet numbers stay for fraud detection. They are partly masked in the displayed document text and in
+  the "flagged before" list; flag quotes show the source line with NID/passport numbers masked.
+- Photos themselves are not stored. The masked analysis result (including the displayed text) is cached by
+  content hash, in memory and, when `MONGODB_URI` is set, in MongoDB Atlas.
+- For HIGH-risk documents, wallet and agency-licence numbers are counted in `known_flags`. They are stored as
+  they are, with no link to who submitted the document.

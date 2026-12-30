@@ -1,6 +1,7 @@
 // POST /api/analyze — one request, one analysis. Owner: Adeel.
-// We mask first, then cache, so private numbers never reach the model and
-// repeat scans cost no API calls.
+// Pasted text is masked before the model call; photos go to Gemini as they are,
+// so the result is masked again before it is cached or returned. Repeat scans
+// hit the cache and cost no API calls.
 
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
@@ -10,6 +11,7 @@ import { runRules, scoreFlags } from "@/lib/rules";
 import { getChecklist, getQuestions } from "@/lib/content";
 import { getCache, putCache, lookupKnownFlags, recordFlags } from "@/lib/db";
 import { extractWalletNumbers, maskForDisplay, maskNid, maskPassports } from "@/lib/mask";
+import { redactResult } from "@/lib/privacy";
 import { MAX_BODY_BYTES, validateAnalyzeBody } from "@/lib/validate";
 import type { AnalysisResult } from "@/lib/types";
 
@@ -48,7 +50,8 @@ export async function POST(req: NextRequest) {
 
   const cached = await getCache(docHash);
   if (cached) {
-    const prev = cached.analysis as AnalysisResult;
+    // Entries cached before masking was added are masked on the way out too.
+    const prev = redactResult(cached.analysis as AnalysisResult);
     return NextResponse.json({ ok: true, cached: true, analysis: { ...prev, cached: true } });
   }
 
@@ -79,7 +82,8 @@ export async function POST(req: NextRequest) {
   const identifiers: string[] = [...wallets, ...(fields.agency_license_no ? [fields.agency_license_no.toUpperCase()] : [])];
   const known_flags = await lookupKnownFlags(identifiers);
 
-  const result: AnalysisResult = {
+  // 6. Mask IDs in transcription, quotes and identifiers before caching or replying.
+  const result: AnalysisResult = redactResult({
     id: docHash.slice(0, 8),
     doc_type: docType,
     risk,
@@ -91,9 +95,9 @@ export async function POST(req: NextRequest) {
     questions: getQuestions(docType),
     known_flags,
     created_at: new Date().toISOString()
-  };
+  });
 
-  // 6. Cache the result; record identifiers only for HIGH risk.
+  // 7. Cache the result; record identifiers only for HIGH risk.
   await putCache(docHash, result);
   if (risk.level === "high") {
     await recordFlags([
