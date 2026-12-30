@@ -26,3 +26,9 @@ test("every action is pinned to a major tag or a commit SHA", () => {
 test("CI runs the unit tests", () => {
   assert.match(ci, /run:\s*npm test\b/);
 });
+
+test("CI lints, and the build no longer skips ESLint", () => {
+  assert.match(ci, /run:\s*npm run lint\b/);
+  const cfg = fs.readFileSync(path.join(process.cwd(), "next.config.mjs"), "utf8");
+  assert.doesNotMatch(cfg, /ignoreDuringBuilds:\s*true/);
+});
