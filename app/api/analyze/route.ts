@@ -10,32 +10,34 @@ import { runRules, scoreFlags } from "@/lib/rules";
 import { getChecklist, getQuestions } from "@/lib/content";
 import { getCache, putCache, lookupKnownFlags, recordFlags } from "@/lib/db";
 import { extractWalletNumbers, maskForDisplay, maskNid, maskPassports } from "@/lib/mask";
-import type { AnalysisResult, DocType } from "@/lib/types";
+import { MAX_BODY_BYTES, validateAnalyzeBody } from "@/lib/validate";
+import type { AnalysisResult } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-function bad(message_bn: string, status = 400) {
-  return NextResponse.json({ ok: false, error_bn: message_bn }, { status });
+function bad(message_bn: string, status = 400, code?: string) {
+  return NextResponse.json({ ok: false, error_bn: message_bn, ...(code ? { code } : {}) }, { status });
 }
 
 /** Returns the analysis JSON, or an error response when input or Gemini fails. */
 export async function POST(req: NextRequest) {
-  let body: { docType?: string; text?: string; imageBase64?: string; imageMime?: string };
+  // Refuse oversized bodies before reading them.
+  const declared = Number(req.headers.get("content-length") || 0);
+  if (declared > MAX_BODY_BYTES) {
+    return bad("অনুরোধটি অনেক বড়। ছোট ছবি বা কম লেখা দিন।", 413, "BODY_TOO_LARGE");
+  }
+
+  let body: unknown;
   try {
     body = await req.json();
   } catch {
-    return bad("অনুরোধ পড়া যায়নি। আবার চেষ্টা করুন।");
+    return bad("অনুরোধ পড়া যায়নি। আবার চেষ্টা করুন।", 400, "BAD_JSON");
   }
 
-  const docType: DocType = body.docType === "rental" ? "rental" : "job_offer";
-  const text = (body.text ?? "").trim();
-  const imageBase64 = body.imageBase64;
-  const imageMime = body.imageMime;
-
-  if (!text && !imageBase64) {
-    return bad("লেখা পেস্ট করুন বা ডকুমেন্টের ছবি দিন।");
-  }
+  const checked = validateAnalyzeBody(body);
+  if (!checked.ok) return bad(checked.error_bn, checked.status, checked.code);
+  const { docType, text, imageBase64, imageMime } = checked.value;
 
   // 1. Mask IDs before anything leaves the server.
   const safeText = text ? maskNid(maskPassports(text)) : "";
@@ -60,8 +62,9 @@ export async function POST(req: NextRequest) {
       imageMime
     });
   } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    return bad(`বিশ্লেষণ করা যায়নি: ${msg}`, 502);
+    // Upstream errors can carry quota or model details; keep them in the server log.
+    console.error("[analyze] Gemini extraction failed", err);
+    return bad("বিশ্লেষণ করা যায়নি। কিছুক্ষণ পরে আবার চেষ্টা করুন।", 502, "GEMINI_FAILED");
   }
 
   const fields = normalizeExtraction(extraction, safeText);
