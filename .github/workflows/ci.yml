@@ -6,15 +6,27 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm test
       - run: npm run corpus
       - run: npm run build
+      # Report known advisories in runtime dependencies without failing the build yet.
+      - run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true
