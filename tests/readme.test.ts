@@ -10,7 +10,7 @@ test("every local image linked from README.md exists", () => {
   const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
   // Ignore HTML comments, which hold instructions rather than live links.
   const live = readme.replace(/<!--[\s\S]*?-->/g, "");
-  const targets = [...live.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)].map((m) => m[1]);
+  const targets = Array.from(live.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)).map((m) => m[1]);
   const local = targets.filter((t) => !/^https?:\/\//.test(t));
   const missing = local.filter((t) => !fs.existsSync(path.join(root, t)));
   assert.deepEqual(missing, []);

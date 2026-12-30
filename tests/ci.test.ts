@@ -16,7 +16,7 @@ test("CI token is read-only at workflow level", () => {
 });
 
 test("every action is pinned to a major tag or a commit SHA", () => {
-  const uses = [...ci.matchAll(/uses:\s*(\S+)/g)].map((m) => m[1]);
+  const uses = Array.from(ci.matchAll(/uses:\s*(\S+)/g)).map((m) => m[1]);
   assert.ok(uses.length > 0);
   for (const u of uses) {
     assert.match(u, /@(v\d+(\.\d+)*|[0-9a-f]{40})$/, `unpinned action: ${u}`);
