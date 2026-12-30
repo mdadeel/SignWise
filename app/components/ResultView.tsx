@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { DISCLAIMER_BN } from "@/lib/content";
+import { maskIdentifier } from "@/lib/mask";
 import type { AnalysisResult, Flag } from "@/lib/types";
 
 const RISK_STYLE: Record<string, { bar: string; dot: string; label: string }> = {
@@ -95,9 +96,9 @@ export default function ResultView({ result, onReset }: { result: AnalysisResult
         <div className="rounded-xl border border-danger/30 bg-danger-soft p-4">
           <h3 className="font-bold text-base text-danger-text">এই নম্বর আগেও সতর্ক-তালিকায় এসেছে</h3>
           <ul className="mt-2 space-y-1 text-base text-danger-text">
-            {result.known_flags.map((k) => (
-              <li key={k.identifier}>
-                {k.kind === "wallet" ? "ওয়ালেট নম্বর" : "লাইসেন্স নম্বর"} <b>{k.identifier}</b>, আগে {k.count} বার ফ্ল্যাগ হয়েছে
+            {result.known_flags.map((k, i) => (
+              <li key={`${k.kind}-${i}`}>
+                {k.kind === "wallet" ? "ওয়ালেট নম্বর" : "লাইসেন্স নম্বর"} <b>{maskIdentifier(k.identifier)}</b>, আগে {k.count} বার ফ্ল্যাগ হয়েছে
               </li>
             ))}
           </ul>

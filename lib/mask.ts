@@ -1,7 +1,7 @@
-// We mask passports and NIDs before the model sees the text; rules never need them.
-// Wallets and phones stay in the document because R01 reads them, but are masked
-// everywhere we display or log. These patterns are Bangladesh-centric and will
-// miss foreign ID formats. Owner: Adeel.
+// We mask passports and NIDs in pasted text before the model sees it; rules never
+// need them. Wallets and phones stay in the document because R01 reads them, but are
+// partly masked in the displayed text and the known-flags list (see lib/privacy.ts).
+// These patterns are Bangladesh-centric and will miss foreign ID formats. Owner: Adeel.
 
 /** Returns text with BD passport numbers replaced; other formats are untouched. */
 export function maskPassports(text: string): string {

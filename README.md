@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Next.js 14](https://img.shields.io/badge/Next.js-14-black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
-![Node >=18](https://img.shields.io/badge/Node-%3E%3D18-339933?logo=node.js&logoColor=white)
+![Node >=22](https://img.shields.io/badge/Node-%3E%3D22-339933?logo=node.js&logoColor=white)
 
 **টাকা দেওয়ার আগে। সই করার আগে। আপনার অধিকার জানুন।**
 
@@ -19,11 +19,11 @@ Full strategy docs live in `docs/` (2-day build plan + free-tier phased plan).
 
 ## Screenshots
 
-<!-- TODO: capture from the running app (`npm run dev`): home page showing both document-type tabs; save as docs/screenshots/home.png -->
-![Home — document-type tabs](docs/screenshots/home.png)
-
-<!-- TODO: capture from the running app (`npm run dev`): result page showing the red risk banner and one flag card with an exact source-line quote; save as docs/screenshots/result.png -->
-![Result — risk banner and quoted flag](docs/screenshots/result.png)
+<!-- Screenshots not captured yet. To add them, run `npm run dev`, capture the home page
+(both document-type tabs) and a result page (red risk banner plus one quoted flag card),
+save them as docs/screenshots/home.png and docs/screenshots/result.png, and link them here.
+`npm test` checks that every local image linked from this README exists. -->
+_Screenshots coming soon. Run `npm run dev` to see the app locally._
 
 ---
 
@@ -96,7 +96,12 @@ scripts/seed-known-flags.mjs demo seed for "flagged N times before" → `npm run
 
 ## Privacy
 
-- NID/passport numbers are masked **before** the model call.
-- Phone/wallet numbers stay for fraud detection but are masked in all display/log output.
-- Analyses are cached by content hash; uploaded images are never stored by default.
-- Nothing links back to a real identity — report linking is on anonymous numbers only.
+- **Pasted text:** NID/passport numbers are masked **before** the model call.
+- **Photos** are sent to Google Gemini as they are, because masking inside an image is not possible here.
+  NID/passport numbers in Gemini's transcription and quotes are masked before the result is cached or returned.
+- Phone/wallet numbers stay for fraud detection. They are partly masked in the displayed document text and in
+  the "flagged before" list; flag quotes show the source line with NID/passport numbers masked.
+- Photos themselves are not stored. The masked analysis result (including the displayed text) is cached by
+  content hash, in memory and, when `MONGODB_URI` is set, in MongoDB Atlas.
+- For HIGH-risk documents, wallet and agency-licence numbers are counted in `known_flags`. They are stored as
+  they are, with no link to who submitted the document.

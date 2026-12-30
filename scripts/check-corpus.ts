@@ -46,7 +46,8 @@ for (const file of files) {
   }
 
   const ok = problems.length === 0;
-  ok ? pass++ : fail++;
+  if (ok) pass++;
+  else fail++;
   console.log(
     `${(ok ? "✅ " : "❌ ") + sample.id}`.padEnd(20) +
       `${sample.expected.risk}/${risk.level}`.padEnd(18) +

@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import ResultView from "./components/ResultView";
-import type { AnalysisResult } from "@/lib/types";
-
-type DocType = "job_offer" | "rental";
+import { MAX_INPUT_BYTES, blobToBase64, pickUpload, shrinkImage } from "@/lib/image";
+import { ALLOWED_IMAGE_MIME } from "@/lib/validate";
+import type { AnalysisResult, DocType } from "@/lib/types";
 
 const TABS: { id: DocType; label: string }[] = [
   { id: "job_offer", label: "বিদেশে কাজের অফার" },
@@ -16,27 +16,39 @@ export default function Home() {
   const [text, setText] = useState("");
   const [image, setImage] = useState<{ base64: string; mime: string; name: string } | null>(null);
   const [loading, setLoading] = useState(false);
+  const [preparing, setPreparing] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<AnalysisResult | null>(null);
 
-  function onFile(file: File | null) {
+  async function onFile(file: File | null) {
     setError("");
     if (!file) return setImage(null);
     if (!/^image\//.test(file.type)) {
       setError("শুধু ছবি (JPG/PNG) দিন। PDF আপলোড পরের ধাপে আসছে।");
       return;
     }
-    if (file.size > 3.5 * 1024 * 1024) {
-      setError("ছবিটা ৩.৫ মেগাবাইটের কম দিন (ক্যামেরা সেটিংসে সাইজ ছোট করুন)।");
+    if (file.size > MAX_INPUT_BYTES) {
+      setError("ছবিটা ১৫ মেগাবাইটের কম দিন (ক্যামেরা সেটিংসে সাইজ ছোট করুন)।");
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const dataUrl = String(reader.result || "");
-      const base64 = dataUrl.split(",")[1] ?? "";
-      setImage({ base64, mime: file.type, name: file.name });
-    };
-    reader.readAsDataURL(file);
+    setPreparing(true);
+    try {
+      // Shrink in the browser so the upload fits the server's body limit.
+      const shrunk = await shrinkImage(file);
+      const originalOk = (ALLOWED_IMAGE_MIME as readonly string[]).includes(file.type.toLowerCase());
+      // The original is only a candidate when the server accepts its type.
+      const chosen = pickUpload<Blob>(originalOk ? file : null, shrunk);
+      if (!chosen) {
+        setError("ছবিটা ছোট করা যায়নি। JPG বা PNG ছবি দিন, অথবা ক্যামেরা সেটিংসে সাইজ ছোট করুন।");
+        return;
+      }
+      const base64 = await blobToBase64(chosen);
+      setImage({ base64, mime: chosen === file ? file.type.toLowerCase() : "image/jpeg", name: file.name });
+    } catch {
+      setError("ছবিটা পড়া যায়নি। অন্য একটি ছবি দিন।");
+    } finally {
+      setPreparing(false);
+    }
   }
 
   async function onAnalyze() {
@@ -117,7 +129,7 @@ export default function Home() {
 
         <label className="mt-3 flex min-h-[44px] cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-border-strong p-3 text-center text-sm text-ink-secondary hover:border-brand hover:text-ink transition-colors duration-150 focus-within:ring-2 focus-within:ring-focus-ring focus-within:ring-offset-1">
           <span className="font-medium">{image ? `${image.name} (ট্যাপ করে বদলান)` : "অথবা ডকুমেন্টের ছবি দিন"}</span>
-          <span className="text-sm text-ink-muted">(JPG/PNG, সর্বোচ্চ ৩.৫ মেগাবাইট)</span>
+          <span className="text-sm text-ink-muted">(JPG/PNG, বড় ছবি পাঠানোর আগে ছোট করা হয়)</span>
           <input
             type="file"
             accept="image/*"
@@ -136,16 +148,21 @@ export default function Home() {
         <button
           type="button"
           onClick={onAnalyze}
-          disabled={loading}
+          disabled={loading || preparing}
           className="btn-primary mt-4 min-h-[44px]"
         >
-          {loading ? "বিশ্লেষণ চলছে… (১০–২০ সেকেন্ড)" : "বিশ্লেষণ করুন"}
+          {preparing ? "ছবি প্রস্তুত হচ্ছে…" : loading ? "বিশ্লেষণ চলছে… (১০–২০ সেকেন্ড)" : "বিশ্লেষণ করুন"}
         </button>
       </section>
 
       <footer className="mt-4 text-center text-sm text-ink-muted leading-relaxed">
         <p>SignWise আইনি পরামর্শ দেয় না, ঝুঁকির সংকেত দেয়। চূড়ান্ত যাচাই সরকারি উৎসে করুন।</p>
-        <p className="mt-1">আপনার লেখা ও ছবি ডিফল্টভাবে সংরক্ষণ করা হয় না।</p>
+        <p className="mt-1">
+          লেখা ও ছবি পড়ার জন্য Google Gemini-তে পাঠানো হয়; পেস্ট করা লেখার NID ও পাসপোর্ট নম্বর আগেই ঢেকে দেওয়া হয়।
+        </p>
+        <p className="mt-1">
+          ছবি সংরক্ষণ করা হয় না। নম্বর ঢাকা বিশ্লেষণ ফলাফল ক্যাশে রাখা হয়, আর উচ্চ ঝুঁকির ডকুমেন্টের ওয়ালেট ও লাইসেন্স নম্বর গণনা করা হয়।
+        </p>
       </footer>
     </main>
   );
